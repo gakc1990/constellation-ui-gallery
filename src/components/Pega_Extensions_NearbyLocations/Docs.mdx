@@ -1,0 +1,84 @@
+import { Meta, Primary, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as DemoStories from './demo.stories';
+
+<Meta of={DemoStories} />
+
+# Overview
+
+This field-level component turns a text property into a **zip code search**. The user types a zip code and selects **Find nearby**. The component lists the nearest locations of a provider, sorted by distance, and shows them as numbered pins on a map. Selecting a result in the list or on the map highlights it in both and shows links to the place on OpenStreetMap, its phone number and website when known.
+
+The provider can be set by the app author (UPS, FedEx, DHL, post offices, pharmacies, or any exact OpenStreetMap name or brand such as Starbucks). When **Let the user choose the provider** is on, the user can also pick the provider, or select **Other** and type any name.
+
+The zip code is saved to the property the field is bound to, like a normal text field.
+
+## Saving the chosen location
+
+Set **Save the chosen location to** to a text property, such as `.SelectedAddress`. When the user selects a result in the list or on the map, the component saves the location's name and address to that property, for example `The UPS Store, 120 West 31st Street, New York, NY 10001`. Selecting the same result again clears it, and so does starting a new search, because the old choice no longer matches the new results. The saved value is shown under the search row as "Chosen location", so it is still visible when the case is opened again. Leave the setting empty to save only the zip code.
+
+Nothing is saved in read-only or disabled mode.
+
+<Primary />
+
+## Props
+
+<Controls />
+
+## Data sources and limits
+
+Everything runs in the browser and uses free OpenStreetMap services that need no API key or account:
+
+| Step                       | Service                                                                     | Fair-use limit                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Zip code to coordinates    | [Nominatim](https://operations.osmfoundation.org/policies/nominatim/)       | At most 1 request per second, counted for all users of the application together. Results must credit OSM.        |
+| Places around the zip code | [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API)            | About 10,000 queries and 1 GB per day. The public server can be busy and answer HTTP 429/502/504.                |
+| Map                        | [OpenStreetMap tiles](https://operations.osmfoundation.org/policies/tiles/) | Light use only, with the "© OpenStreetMap contributors" credit shown on the map (the component always shows it). |
+
+To stay within these limits the component only calls the services when the user selects **Find nearby** (or presses Enter), caches every answer for the session, and retries once after a short pause when a server is busy. If it is still busy, the user sees "The free OpenStreetMap service is busy. Try again in a minute."
+
+These services are fine for demos, learning and light internal use. **Overpass API endpoints** takes a comma-separated list that is tried in order, so you can add a second public instance (see the [list of instances](https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances)) as a fallback. For production traffic, point it to your own Overpass server or a paid instance, or replace the calls in `utils.ts` with a commercial geocoder.
+
+OpenStreetMap coverage of chains is good in most cities but not complete, so a store can be missing from the results.
+
+## Content Security Policy
+
+Because the browser calls these services directly, the application's Content Security Policy must allow them:
+
+- **connect-src**: `https://nominatim.openstreetmap.org` and `https://overpass-api.de` (or your own Overpass endpoint)
+- **img-src**: `https://tile.openstreetmap.org`
+
+## Launchpad support
+
+The component does not read case data, call Pega data APIs or navigate, so it works the same on Pega Platform and Launchpad. It only uses `getStateProps`, `getActionsApi().updateFieldValue / triggerFieldChange` and `getLocalizedValue`.
+
+## Accessibility
+
+- The zip code input, provider list and name input have visible labels. Errors are shown in the field's helper text.
+- Search progress, results, "nothing found" and errors are announced through a polite live region.
+- Every result is a button with `aria-pressed`. Every map pin is a button named with its number, name and distance, so the map can be used with the keyboard.
+- The map tiles are decorative (`alt=""`); all information is also in the list.
+
+## Localization
+
+All text comes from `localizations.json` and is read with `getPConnect().getLocalizedValue`.
+
+## Examples
+
+### Fixed provider
+
+The author sets FedEx and turns off the provider choice.
+
+<Story of={DemoStories.FixedProvider} />
+
+### Custom brand
+
+<Story of={DemoStories.CustomBrand} />
+
+### List only, in kilometers
+
+<Story of={DemoStories.ListOnly} />
+
+### Live OpenStreetMap data
+
+This story calls the real services. Results depend on the public servers being available.
+
+<Story of={DemoStories.LiveOpenStreetMap} />

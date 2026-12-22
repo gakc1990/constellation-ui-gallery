@@ -1,0 +1,230 @@
+{
+    "name": "Pega_Extensions_NearbyLocations",
+    "label": "Nearby locations",
+    "description": "Zip code field that finds and maps the nearest locations of a provider (UPS, FedEx, post offices...) using OpenStreetMap",
+    "organization": "Pega",
+    "version": "5.0.6",
+    "library": "Extensions",
+    "allowedApplications": [],
+    "componentKey": "Pega_Extensions_NearbyLocations",
+    "type": "Field",
+    "subtype": "Text",
+    "icon": "images/pz-text-input-active.svg",
+    "properties": [
+        {
+            "name": "labelOption",
+            "label": "Label value",
+            "format": "SELECT",
+            "defaultValue": "custom",
+            "source": [
+                {
+                    "key": "default",
+                    "value": "Default"
+                },
+                {
+                    "key": "custom",
+                    "value": "Custom"
+                }
+            ]
+        },
+        {
+            "name": "label",
+            "label": "Custom label value",
+            "format": "VALUEINPUT",
+            "required": true,
+            "ruleType": "Paragraph"
+        },
+        {
+            "name": "readOnly",
+            "label": "Edit mode",
+            "format": "READONLY"
+        },
+        {
+            "label": "Input settings",
+            "format": "GROUP",
+            "visibility": "(!readOnly = true)",
+            "properties": [
+                {
+                    "name": "placeholder",
+                    "label": "Placeholder",
+                    "format": "TEXT"
+                },
+                {
+                    "name": "helperText",
+                    "label": "Helper text",
+                    "format": "TEXT"
+                }
+            ]
+        },
+        {
+            "label": "Location search",
+            "format": "GROUP",
+            "properties": [
+                {
+                    "name": "provider",
+                    "label": "Provider",
+                    "format": "SELECT",
+                    "defaultValue": "ups",
+                    "source": [
+                        {
+                            "key": "ups",
+                            "value": "UPS"
+                        },
+                        {
+                            "key": "fedex",
+                            "value": "FedEx"
+                        },
+                        {
+                            "key": "dhl",
+                            "value": "DHL"
+                        },
+                        {
+                            "key": "postoffice",
+                            "value": "Post office"
+                        },
+                        {
+                            "key": "pharmacy",
+                            "value": "Pharmacy"
+                        },
+                        {
+                            "key": "custom",
+                            "value": "Custom name or brand"
+                        }
+                    ]
+                },
+                {
+                    "name": "customProviderName",
+                    "label": "Name or brand (exact OpenStreetMap name, e.g. Starbucks)",
+                    "format": "TEXT",
+                    "visibility": "$this.provider == custom"
+                },
+                {
+                    "name": "customTagFilter",
+                    "label": "Advanced: Overpass tag filter instead of a name, e.g. [\"amenity\"=\"charging_station\"]",
+                    "format": "TEXT",
+                    "visibility": "$this.provider == custom"
+                },
+                {
+                    "name": "allowProviderChoice",
+                    "label": "Let the user choose the provider",
+                    "format": "BOOLEAN",
+                    "defaultValue": true
+                },
+                {
+                    "name": "countryCode",
+                    "label": "Country code (ISO 2 letters)",
+                    "format": "TEXT",
+                    "defaultValue": "us"
+                },
+                {
+                    "name": "searchRadius",
+                    "label": "Search radius",
+                    "format": "NUMBER",
+                    "defaultValue": 10
+                },
+                {
+                    "name": "distanceUnit",
+                    "label": "Distance unit",
+                    "format": "SELECT",
+                    "defaultValue": "mi",
+                    "source": [
+                        {
+                            "key": "mi",
+                            "value": "Miles"
+                        },
+                        {
+                            "key": "km",
+                            "value": "Kilometers"
+                        }
+                    ]
+                },
+                {
+                    "name": "maxResults",
+                    "label": "Maximum results",
+                    "format": "NUMBER",
+                    "defaultValue": 10
+                },
+                {
+                    "name": "selectedAddressProperty",
+                    "label": "Save the chosen location to (text property)",
+                    "format": "PROPERTY"
+                },
+                {
+                    "name": "showMap",
+                    "label": "Show map",
+                    "format": "BOOLEAN",
+                    "defaultValue": true
+                },
+                {
+                    "name": "mapHeight",
+                    "label": "Map height (CSS length)",
+                    "format": "TEXT",
+                    "defaultValue": "22rem",
+                    "visibility": "$this.showMap == true"
+                }
+            ]
+        },
+        {
+            "label": "Conditions",
+            "format": "GROUP",
+            "properties": [
+                {
+                    "name": "required",
+                    "label": "Required",
+                    "format": "REQUIRED",
+                    "visibility": "(!readOnly = true)"
+                },
+                {
+                    "name": "disabled",
+                    "label": "Disabled",
+                    "format": "DISABLED",
+                    "visibility": "(!readOnly = true)"
+                },
+                {
+                    "name": "visibility",
+                    "label": "Visibility",
+                    "format": "VISIBILITY"
+                }
+            ]
+        },
+        {
+            "label": "Advanced",
+            "format": "GROUP",
+            "collapsible": true,
+            "properties": [
+                {
+                    "name": "overpassUrl",
+                    "label": "Overpass API endpoints (comma-separated, tried in order)",
+                    "format": "TEXT",
+                    "defaultValue": "https://overpass-api.de/api/interpreter"
+                },
+                {
+                    "name": "testId",
+                    "label": "Test ID",
+                    "format": "TEXT",
+                    "ignorePattern": "[^-_\\p{N}\\p{L}]",
+                    "includeAnnotations": false
+                }
+            ]
+        },
+        {
+            "format": "LABEL",
+            "label": "About",
+            "name": "PegaAboutLabel",
+            "variant": "h3"
+        },
+        {
+            "format": "LABEL",
+            "label": "Pega_Extensions 5.0.6, Tue Dec 22 2026, 26.1.1-105720",
+            "name": "PegaAboutData",
+            "variant": "primary"
+        }
+    ],
+    "defaultConfig": {
+        "label": "@L $this.label",
+        "detailFVLItem": true
+    },
+    "buildDate": "2026-12-22T22:16:50.108Z",
+    "infinityVersion": "26.1.1-105720",
+    "packageCosmosVersion": "9.25.1-11"
+}
