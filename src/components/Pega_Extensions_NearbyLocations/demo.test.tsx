@@ -182,6 +182,21 @@ test('a new search clears the previously chosen location', async () => {
     .forEach((b) => expect(b).toHaveAttribute('aria-pressed', 'false'));
 });
 
+test('repeating the same search clears the chosen location when Pega reuses one PConnect object', async () => {
+  const { actions, getPConnect } = makePConnect();
+  const pConnect = getPConnect();
+  render(<Default getPConnect={() => pConnect} />);
+  find();
+  const list = await resultList();
+  fireEvent.click(within(list).getAllByRole('button')[1]);
+  expect(screen.getByTestId('NearbyLocationsID-saved')).toBeInTheDocument();
+  find();
+  expect(actions.updateFieldValue).toHaveBeenLastCalledWith('.SelectedAddress', '');
+  expect(actions.triggerFieldChange).toHaveBeenLastCalledWith('.SelectedAddress', '');
+  expect(screen.queryByTestId('NearbyLocationsID-saved')).toBeNull();
+  await resultList();
+});
+
 test('a new search leaves the property alone when nothing was chosen', async () => {
   const { actions, getPConnect } = makePConnect();
   render(<Default getPConnect={getPConnect} />);

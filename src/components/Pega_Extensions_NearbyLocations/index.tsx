@@ -250,6 +250,8 @@ export const PegaExtensionsNearbyLocations = (props: NearbyLocationsProps) => {
     distanceUnit,
     overpassUrl,
     maxResults,
+    savedAddress,
+    selectLocation,
     t,
   ]);
 
